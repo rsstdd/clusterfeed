@@ -1,0 +1,11 @@
+/target/
+dist/
+.env
+.env.*
+!.env.example
+/import/
+/export/
+*.xlsx
+*.csv
+*.sqlite*
+.claude/settings.local.json
