@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = [
+    "apps/native",
+    "apps/server",
+    "apps/web",
+    "crates/tracker-app",
+    "crates/tracker-domain",
+    "crates/tracker-platform",
+    "crates/tracker-store",
+    "crates/tracker-sync",
+    "crates/tracker-ui",
+    "tools/import",
+    "xtask",
+]
+# Excludes apps/native, because Tauri needs desktop libraries on Linux.
+default-members = [
+    "apps/server",
+    "apps/web",
+    "crates/tracker-app",
+    "crates/tracker-domain",
+    "crates/tracker-platform",
+    "crates/tracker-store",
+    "crates/tracker-sync",
+    "crates/tracker-ui",
+    "tools/import",
+    "xtask",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.lints.clippy]
+expect_used = "deny"
+unwrap_used = "deny"

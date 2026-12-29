@@ -1,0 +1,11 @@
+[package]
+name = "tracker-sync"
+description = "Clock, merge, encryption, and sync client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
