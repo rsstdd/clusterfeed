@@ -4,7 +4,7 @@ Exported 2026-12-29.
 
 ## Recommendation
 
-Build a Leptos interface in Rust, ship it first as a progressive web app (PWA) for both iPhones, and later wrap the same interface in Tauri for Windows and macOS. A self-controlled Axum server on a free US machine synchronizes encrypted changes and sends reminders. At 5 hours a week, the PWA enters daily use after about 21 weeks.
+Build a Leptos interface in Rust, ship it first as a progressive web app (PWA) for both iPhones, and later wrap the same interface in Tauri for Windows and macOS. A self-controlled Axum server on a free US machine synchronizes encrypted changes and sends reminders. At 5 hours a week, the PWA enters daily use after about 24 weeks.
 
 - **Release 1, PWA:** both caregivers log offline, share data, and receive reminders.
 - **Release 2, reports:** totals, trends, and the pediatric report replace the spreadsheet.
@@ -123,7 +123,7 @@ clusterfeed/
 │   ├── tracker-ui/       Leptos screens and components
 │   └── tracker-platform/ key store and notifications
 ├── tools/
-│   └── import/           tracker-import: spreadsheet import
+│   └── import/           tracker-import: import library, and a command for trial runs
 ├── xtask/                one command per developer job
 ├── deploy/               systemd unit, server installation script
 ├── fixtures/             generated test data only
@@ -168,11 +168,15 @@ A native iOS build through Tauri stays possible, but [signing it requires the pa
 
 - Vercel hosts the static PWA on its [free Hobby plan](https://vercel.com/docs/plans/hobby). CI builds the WebAssembly files and uploads the result.
 - Vercel [forwards every `/api` request](https://vercel.com/docs/rewrites) to the Axum server, so the browser sees one address and needs no cross-origin rules.
+- The Vercel file uses [`routes` with environment variables](https://vercel.com/docs/project-configuration/vercel-json) for the server address and the secret header, because the plain `rewrites` setting would expose both in a public repository.
+- The header proves only that a request came through Vercel, and Vercel adds it for every visitor. A device token therefore protects every data route from S6 on.
 - The server accepts only requests that carry a secret header from Vercel. That hop also uses HTTPS, so the machine needs a host name and an automatic certificate, although users never see that name.
-- Each open device asks for new changes every few seconds. This plan avoids WebSockets, because Vercel’s page about forwarding does not mention them.
+- Each visible window asks for new changes every 3 seconds, and a hidden window asks once a minute. One window that asks every 3 seconds all month would send about 860,000 requests, close to the 1,000,000 that the Hobby plan includes. This plan avoids WebSockets, because Vercel’s page about forwarding does not mention them.
 - The server disables caching on every response, because Vercel otherwise honors cache headers from the server.
 - **The address must stay fixed after Release 1 starts.** A browser binds stored data, the installed icon, and push subscriptions to the address, so a change forces both phones to install and pair again.
 - Choose a US home region when the Oracle account is created, because Always Free machines run only in the home region.
+- An installed Tauri application has no `/api` forward of its own, so it calls the public Vercel address through native requests.
+- A Pay As You Go upgrade of the Oracle account does not charge for Always Free resources and helps when free machines are out of stock. Set a budget alert first.
 - The server is one static Axum binary with one SQLite file, managed by systemd. A script installs it on any Linux machine.
 - An external check reports an outage by email within 10 minutes.
 
@@ -276,7 +280,7 @@ The application stores health-related data about a child, so it collects the min
 - The desktop application keeps the key in Windows Credential Manager or the macOS Keychain. The PWA keeps it in its own origin storage, which the iPhone passcode protects.
 - The relay stores a household ID, a device ID, a sequence number, a receipt time, reminder times, and ciphertext.
 - The PWA loads no third-party script, and a strict Content Security Policy enforces that.
-- A caregiver can revoke a device. Revocation rotates the household key.
+- A caregiver can revoke a device. The server rejects it from S7 on, and a new household key follows from S20 on.
 - Logs contain IDs and error codes, never entry contents. The application contains no analytics.
 - Data use inside one household falls outside the GDPR ([Article 2(2)(c)](https://gdpr-info.eu/art-2-gdpr/)). A release to other households needs a new legal review.
 
@@ -308,8 +312,8 @@ Only the caregivers’ devices can read an entry, because only they hold the key
 ### Code standards
 
 - The repository pins the toolchain in `rust-toolchain.toml` and declares `rust-version` for each crate.
-- CI runs `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo nextest run`, and `cargo deny check` on every pull request.
-- Every crate except `tracker-platform` declares `#![forbid(unsafe_code)]`.
+- CI runs `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo nextest run`, `cargo test --doc`, the headless-browser tests, and `cargo deny check` on every pull request. The separate documentation test is necessary, because nextest skips those tests.
+- `tracker-domain`, `tracker-app`, and `tracker-sync` declare `#![forbid(unsafe_code)]`. Story S1 decides between `forbid` and `deny` for the crates that use `wasm-bindgen` or Tauri macros.
 - Library crates return typed errors. No production path calls `unwrap` or `expect`.
 - Commits follow Conventional Commits with a first line of 50 characters or fewer.
 
@@ -405,66 +409,68 @@ Clusterfeed keeps one evidence record per gate, five in total. It omits checksum
 
 **The project is done when** all five gates pass, the parallel run ends with zero lost entries, and the spreadsheet becomes read-only.
 
-*Diagram: Both caregivers use the PWA before any report or desktop work starts (releases, milestones, and gates · 5 milestones, 18 stories)*
+*Diagram: Both caregivers use the PWA before any report or desktop work starts (releases, milestones, and gates · 5 milestones, 20 stories)*
 
-Release 1: PWA · about 21 weeks\
-Release 2: reports · about 9 weeks\
+Release 1: PWA · about 24 weeks\
+Release 2: reports · about 10 weeks\
 Release 3: native · about 5 weeks\
 M0 Foundation · S1, S18, and S2 · PWA on both phones\
-M1 Daily logging · S3 to S5 · 10 tasks offline\
+M1 Daily logging · S3 to S5, and S19 · 10 tasks offline\
 M2 Two people · S6 to S8 · No lost entry, 7 days\
-M3 Reports replace the spreadsheet · S9 to S13 · 14 days with identical totals\
+M3 Reports replace the spreadsheet · S9 to S13, and S20 · 14 days with identical totals\
 M4 Tauri for Windows and macOS · S14 to S17 · Passes every PWA test, agrees with both phones for 7 days
 
-The estimate assumes 5 hours a week and these upper limits: S up to 5 hours, M up to 10, and L up to 20. All 18 stories take 176 hours, or about 35 weeks. The first two milestones test these sizes, and the plan changes if they prove wrong.
+The estimate assumes 5 hours a week and these upper limits: S up to 5 hours, M up to 10, and L up to 20. All 20 stories take 195 hours, or about 39 weeks. The first two milestones test these sizes, and the plan changes if they prove wrong.
 
 A gate blocks the next milestone until recorded evidence proves its result.
 
-Each milestone is one epic: M0 is E1, and M4 is E5. All criteria and tasks: Backlog
+Each milestone is one epic: M0 is E1, and M4 is E5. `BACKLOG.md` holds all criteria and tasks, and this section does not repeat them.
 
-### Release 1: PWA in daily use, about 21 weeks
+### Release 1: PWA in daily use, about 24 weeks
 
 #### M0: Foundation
 
-| Story | Acceptance criteria | Size | Needs |
-| --- | --- | --- | --- |
-| **S1** Monorepo and complete boilerplate | The web, server, Windows, macOS, and iOS simulator targets build from one repository, locally and in CI. One command starts the page and the server, and the page shows the server version. Every package has a passing test. CI rejects format, lint, test, license, dependency, and secret errors. Deployment files exist. The story adds no feature code. | L | None |
-| **S18** Coding agent system | A new agent session follows the rules, the skills, and the conflict order without a prompt. CI rejects a dead path or command in the agent files. A trial agent refuses to commit, to read a private export, and to weaken a test. One small issue passes through the full workflow. | M | S1 |
-| **S2** Walking skeleton | One Leptos screen saves an entry in flight mode and shows it after a restart, in the installed PWA on both iPhones. Vercel serves the PWA at its final address and forwards requests to the Axum server on the US machine, which sends a push to a closed PWA. ADR-0001 to ADR-0008 record the results. | M | S1, S18 |
+| Story | Size | Needs |
+| --- | --- | --- |
+| **S1** Monorepo and complete boilerplate | L, 20 h | None |
+| **S18** Coding agent system | M, 10 h | S1 |
+| **S2** Walking skeleton | M, 10 h | S1, S18 |
 
 **Gate G0:** on the older iPhone, the PWA starts offline in 1.5 s or less, the push arrives, and the keyboard never covers an input. If Leptos causes a failure, repeat S2 with Dioxus.
 
 #### M1: Daily logging
 
-| Story | Acceptance criteria | Size | Needs |
-| --- | --- | --- | --- |
-| **S3** Time model and daily rules | An entry without a date does not compile. Tests cover midnight, both daylight-saving changes, and a zone change. Every rule for gaps, new feeds, durations, and the feed window has a named test. | M | S1 |
-| **S4** Device storage and change log | Create, read, update, soft delete, and restore pass for every kind. A simulated crash during a write leaves no partial entry. A schema change keeps existing entries. | M | S3 |
-| **S5** Log screen and timers | Feeds, pumping, diapers, and growth each have a one-hand form. Breast and pump timers run per side and survive a force quit. A caregiver can correct a start, edit an entry, and undo the last action. The first screen shows the last feed, the next window, and the last 24 h. | L | S2, S4 |
+| Story | Size | Needs |
+| --- | --- | --- |
+| **S3** Time model and daily rules | M, 10 h | S1 |
+| **S4** Device storage and change log | L, 12 h | S3 |
+| **S5** Log screen and timers | L, 17 h | S2, S4 |
+| **S19** History, editing, and settings | M, 8 h | S5 |
 
 **Gate G1:** both caregivers complete ten scripted tasks in flight mode without help, and every entry is correct.
 
 #### M2: Two caregivers
 
-| Story | Acceptance criteria | Size | Needs |
-| --- | --- | --- | --- |
-| **S6** Server and merge | Any order, duplicate, or replay of the same changes gives the same state. Edits to different fields of one entry both survive. Either phone can stop a timer that the other started. A new, empty server refills from the phones. | M | S2, S5 |
-| **S7** Pairing and encryption | The second phone joins with a typed or scanned code inside the installed PWA. The server database contains no readable entry field. The recovery code restores all entries to a clean device. | M | S6 |
-| **S8** Reminders for both caregivers | Each phone receives a push at the start and at the end of the feed window. A new feed on either phone reschedules the reminders on both. The server learns only the times. Each caregiver can pause reminders. | S | S6, S7 |
+| Story | Size | Needs |
+| --- | --- | --- |
+| **S6** Server access and merge | L, 14 h | S2, S19 |
+| **S7** Pairing and encryption | M, 10 h | S6 |
+| **S8** Reminders for both caregivers | M, 7 h | S6, S7 |
 
 **Gate G2:** a randomized test runs 10,000 changes on two devices with network loss, and both devices agree. Both caregivers then log for 7 days in both tools without a lost entry.
 
-### Release 2: Reports, about 9 weeks
+### Release 2: Reports, about 10 weeks
 
 #### M3: Reports replace the spreadsheet
 
-| Story | Acceptance criteria | Size | Needs |
-| --- | --- | --- | --- |
-| **S9** Spreadsheet import | The command imports the CSV exports, keeps untimed entries, and reports each rejected row with its reason. A second run creates no duplicate. | M | S5 |
-| **S10** Totals and trends | One screen compares the last 24 h, today, yesterday, and the average day. Incomplete days carry a label. The generated data set matches the spreadsheet in every daily column. A public demo shows generated data and never contacts the server. | M | S5 |
-| **S11** Pediatric report | A caregiver selects a period and shares one printable page and a CSV. Estimated and untimed entries carry a mark. | M | S10 |
-| **S12** Backup and restore drill | A device exports an encrypted backup file. A written drill restores it to a clean phone and to a new server. | S | S7 |
-| **S13** Parallel run and cutover | Both tools run for 14 days, and a daily comparison reports each difference. A final import runs, and the spreadsheet becomes read-only. | M | S8, S9, S11, S12 |
+| Story | Size | Needs |
+| --- | --- | --- |
+| **S9** Spreadsheet import | M, 10 h | S7, S19 |
+| **S10** Totals and trends | M, 10 h | S19 |
+| **S11** Pediatric report | M, 10 h | S10 |
+| **S12** Backup and restore drill | S, 5 h | S8 |
+| **S20** Key change after a lost phone | S, 5 h | S7, S12 |
+| **S13** Parallel run and cutover | M, 10 h | S8, S9, S11, S12, S20 |
 
 **Gate G3:** 14 consecutive days show zero lost entries and zero unexplained differences. One difference is deliberate: the spreadsheet places an untimed diaper at midnight, so its last-24-hour count can include one that the application counts by day only.
 
@@ -472,12 +478,12 @@ Each milestone is one epic: M0 is E1, and M4 is E5. All criteria and tasks: Back
 
 #### M4: Tauri
 
-| Story | Acceptance criteria | Size | Needs |
-| --- | --- | --- | --- |
-| **S14** Desktop storage and pairing | The desktop application passes the same storage test suite as the PWA. It pairs as a third device and works offline. The operating system’s credential store holds the key. | M | S7 |
-| **S15** Windows and macOS builds | A tagged commit builds both installers in CI. The release page explains the warning that unsigned applications show at the first start. | M | S14 |
-| **S16** Desktop features | A tray or menu bar icon shows the time since the last feed. Native notifications replace web push on the desktop. | S | S8, S14 |
-| **S17** iOS decision | A Tauri build runs on one iPhone through a free Apple account. An ADR compares its benefits with the yearly fee. | S | S14 |
+| Story | Size | Needs |
+| --- | --- | --- |
+| **S14** Desktop storage and pairing | M, 9 h | S7 |
+| **S15** Windows and macOS builds | M, 9 h | S10, S14 |
+| **S16** Desktop features | S, 5 h | S8, S14 |
+| **S17** iOS decision | S, 4 h | S14, S15, S16, and a Mac with Xcode |
 
 **Gate G4:** the desktop application passes every PWA test and stays in agreement with both phones for 7 days.
 
@@ -516,8 +522,9 @@ The spreadsheet acts as the test oracle: the application is correct when it repr
 1. Freeze the column layout of the spreadsheet.
 2. Export Feeds, Pumping, Diapers, and Growth as CSV, and run the import in dry-run mode.
 3. Correct each rejected row in the spreadsheet, then import again.
-4. Run both tools for 14 days, and compare the daily totals each morning.
-5. Run the final import, make the spreadsheet read-only, and keep it as an archive.
+4. Import only rows before the first day of gate G2, because both tools hold the entries of later days.
+5. Log every entry in both tools from gate G2 until the cutover. The last 14 days form the parallel run, with a comparison of the daily totals each morning.
+6. Compare all entries, make the spreadsheet read-only, and keep it as an archive. A second import at this point would duplicate entries.
 
 **Rollback:** the application exports the same CSV layout at any time, so the spreadsheet can resume service on the same day.
 
@@ -529,6 +536,7 @@ The largest risk is effort and not technology: the spreadsheet works today, and 
 | --- | --- | --- | --- |
 | Available time runs out | High | Medium | Three releases that each stand alone; the spreadsheet stays in service |
 | The need changes before Release 1 ships | High | Medium | Release 1 contains only daily logging, sharing, and reminders; review the scope at each gate |
+| A feed logged without a network does not reach the server, so the other phone gets a wrong reminder | Medium | Medium | Immediate upload after each save, a visible count of unsent changes, and a clear note on the reminder screen |
 | Oracle reclaims the idle server | High | Low | One-command rebuild, refill from the devices, and an outage alert |
 | A real entry or a key reaches the public repository | Low | High | Secret scan, ignored data folders, and generated test data only |
 | iOS deletes the PWA’s stored data | Low | High | Home Screen installation, persistent storage, and restore with the recovery code |

@@ -9,3 +9,4 @@ dist/
 *.csv
 *.sqlite*
 .claude/settings.local.json
+__pycache__/
