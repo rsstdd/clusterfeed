@@ -2,6 +2,23 @@
 
 #![forbid(unsafe_code)]
 
+use leptos::prelude::*;
+
+/// Shows the application in the page body.
+pub fn mount() {
+    leptos::mount::mount_to_body(App);
+}
+
+#[component]
+fn App() -> impl IntoView {
+    view! {
+        <main>
+            <h1>"Clusterfeed"</h1>
+            <p>"Feeding, pumping, and diaper tracker for two caregivers."</p>
+        </main>
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
