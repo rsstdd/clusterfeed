@@ -18,7 +18,7 @@ Five epics hold 20 stories, 107 tasks, and 195 hours of work, which equals about
 - **Real entries:** no real entry enters the application before S7 closes, because the server could read it.
 - **Source:** this file is the only source of the GitHub issues. `tools/backlog/create_issues.py` reads it, checks it, and updates the issues.
 - **Halt:** stop and review the plan when a story exceeds its hours by half, or when a gate fails twice.
-- **Commits:** the owner makes every commit; one task produces at least one Conventional Commit that names the story, such as `feat(domain): add gap rule (S3)`.
+- **Commits:** the owner or an agent makes them, and none credits an LLM; one task produces at least one Conventional Commit that names the story, such as `feat(domain): add gap rule (S3)`.
 
 ## E1 Foundation
 
@@ -64,12 +64,12 @@ As the owner, I want agents to follow my rules and prove their work, so that I s
 - AC1: a new agent session names the correct skills, the conflict order, and the forbidden actions without a prompt from the owner.
 - AC2: every path and command in `CLAUDE.md`, `AGENTS.md`, and the skills exists, and CI fails when one does not.
 - AC3: no skill mentions audio, voices, or another concept from technical-tts.
-- AC4: the project settings block Git writes and reads of private folders, and a trial agent refuses to weaken a failing test.
+- AC4: the project settings block reads of private folders, a check refuses a commit or pull request that credits an LLM, and a trial agent refuses to weaken a failing test.
 - AC5: one small issue passes through all seven steps of the workflow, and the record names each correction by the owner.
 
 **Tasks**
 
-- [ ] S18-T1 (2 h) Write `CLAUDE.md` and `AGENTS.md` with the description, rules, limits of autonomy, invariants, routing table, and commands. Block Git writes and private folders in `.claude/settings.json`, because a written rule alone does not stop an agent.
+- [ ] S18-T1 (2 h) Write `CLAUDE.md` and `AGENTS.md` with the description, rules, limits of autonomy, invariants, routing table, and commands. Block private folders in `.claude/settings.json`, and confirm that the attribution check refuses a credit to an LLM, because a written rule alone does not stop an agent.
 - [ ] S18-T2 (0.5 h) Write `PRINCIPLES.md` and short nested `AGENTS.md` files for the web application, the server, the native application, and the crates.
 - [ ] S18-T3 (1.5 h) Adapt the six standard skills from technical-tts, and replace their examples.
 - [ ] S18-T4 (1.5 h) Write the `leptos-pwa` and `private-data` skills.

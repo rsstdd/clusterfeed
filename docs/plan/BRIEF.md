@@ -319,9 +319,9 @@ Only the caregivers’ devices can read an entry, because only they hold the key
 
 ## Coding agents
 
-Agents plan, build, and review each story in separate sessions, and the owner keeps every decision and every Git operation. The system adapts [technical-tts](https://github.com/rsstdd/technical-tts) and the principles in [Agentic engineering](https://rsstdd.com/blog/agentic-engineering).
+Agents plan, build, and review each story in separate sessions, and the owner keeps every decision. Agents may run Git operations, but nothing committed or published ever credits an LLM. The system adapts [technical-tts](https://github.com/rsstdd/technical-tts) and the principles in [Agentic engineering](https://rsstdd.com/blog/agentic-engineering).
 
-*Diagram: Agents plan, build, and review; the owner approves and commits (agent workflow for one story · 7 steps, 3 owner decisions)*
+*Diagram: Agents plan, build, and review; the owner approves and tests (agent workflow for one story · 7 steps, 3 owner decisions)*
 
 2 Plan · issue-plan · writes no code\
 3 Review plan · issue-plan-review · new session\
@@ -329,7 +329,7 @@ Agents plan, build, and review each story in separate sessions, and the owner ke
 6 Review work · issue-implement-review · new session\
 1 Ready the issue · criteria need no · further decision\
 4 Approve plan · last cheap moment · to change direction\
-7 Test, commit · real phone, then all · Git operations\
+7 Test, accept · real phone, then the owner · or an agent runs Git\
 findings go back\
 Blue: the owner decides. White: an agent works.
 
@@ -364,9 +364,9 @@ Each review session derives the criteria from the issue again before it reads th
 
 ### Limits of autonomy
 
-- **An agent may** read everything, edit files inside the story, and run builds, tests, and lints without a question.
-- **An agent asks first** before it adds a dependency, changes a published format or an ADR, deploys, deletes data, or leaves the scope of the story.
-- **An agent never** commits, pushes, merges, or opens a pull request, and never adds an author trailer to a commit message.
+- **An agent may** read everything, edit files inside the story, and run builds, tests, lints, and Git operations without a question. This includes commits, pushes, and opening pull requests.
+- **An agent asks first** before it merges, rewrites pushed history, adds a dependency, changes a published format or an ADR, deploys, deletes data, or leaves the scope of the story.
+- **An agent never** credits an LLM or its vendor in a commit, pull request, issue, release, or comment: no author trailer, no session link, no "Generated with" footer, and no LLM as author or committer. It never bypasses the check that refuses such text.
 - **An agent never** weakens encryption, validation, or a test to make a check pass.
 - **An agent never** reads the real exports, the recovery code, or production settings. Its working copy contains generated data only.
 - **An agent stops** when a criterion is ambiguous, two sources conflict, a required check cannot run, or the same check fails three times.

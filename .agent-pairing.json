@@ -1,0 +1,10 @@
+{
+  "hashes": {
+    ".codex/rules/git.rules": "369f94310f5d3e83e5739b40442bd5f1a4edae49c657831f56dba17024a8b1e4",
+    "CLAUDE.md": "f4de9bcdda57b6f625e3d3243d707dcbfb3283cf8649a0909a2737923ff5f3ea",
+    "docs/agents/debugging.md": "7ea0d7a1b8f2db88277a496e4ad650731dcfbae8d451e693c394b5532078698e",
+    "docs/agents/decisions.md": "f0a29ffb491123feb9b5ee741aa1d7f2509a07132af652dcd66ac9c7bb1a6284",
+    "docs/agents/developer-guide.md": "fb3fe8c5b34d20778eeede1ed9b0b6de5e93787df0fb623a7b75664afc7acd6c",
+    "docs/agents/review.md": "70e64232f668eb7651c376763ba4e81b2708203aa83dede72f181ee77a4a50f2"
+  }
+}
